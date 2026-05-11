@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TagKid – Student Label & Name Slip Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&family=Caveat:wght@600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root {
+  --bg: #faf8ff;
+  --surface: #ffffff;
+  --border: #ede9fe;
+  --primary: #7c3aed;
+  --primary2: #a855f7;
+  --accent: #f59e0b;
+  --accent2: #10b981;
+  --accent3: #ef4444;
+  --text: #1e1b4b;
+  --text2: #6b7280;
+  --text3: #a78bfa;
+  --radius: 18px;
+  --shadow: 0 4px 28px rgba(124,58,237,0.10);
+  --shadow-lg: 0 12px 48px rgba(124,58,237,0.18);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── ANIMATED BG ─── */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 10%, rgba(167,139,250,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 80% 80%, rgba(245,158,11,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 60% at 60% 30%, rgba(16,185,129,0.06) 0%, transparent 70%);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ─── HEADER ─── */
+.header {
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(255,255,255,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:2px solid var(--border);
+  padding:0 32px;
+  height:68px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.logo {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.logo-badge {
+  width:42px;
+  height:42px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#7c3aed,#a855f7);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  box-shadow:0 4px 14px rgba(124,58,237,0.35);
+}
+
+.logo-name {
+  font-family:'Syne',sans-serif;
+  font-size:22px;
+  font-weight:800;
+  color:var(--primary);
+  letter-spacing:-.5px;
+}
+
+.logo-tagline {
+  font-size:11px;
+  color:var(--text2);
+  font-weight:600;
+  letter-spacing:.3px;
+}
+
+.header-actions {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+/* ─── BUTTONS ─── */
+.btn {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:10px 20px;
+  border-radius:12px;
+  font-family:'Nunito',sans-serif;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  border:none;
+  transition:all .2s cubic-bezier(.34,1.56,.64,1);
+  text-decoration:none;
+}
+
+.btn:hover { transform:translateY(-2px); }
+.btn:active { transform:translateY(0); }
+
+.btn-primary {
+  background:linear-gradient(135deg,#7c3aed,#a855f7);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(124,58,237,0.4);
+}
+
+.btn-primary:hover { box-shadow:0 6px 20px rgba(124,58,237,0.5); }
+
+.btn-outline {
+  background:transparent;
+  color:var(--primary);
+  border:2px solid var(--border);
+}
+
+.btn-outline:hover { background:var(--border); }
+
+.btn-amber {
+  background:linear-gradient(135deg,#f59e0b,#f97316);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(245,158,11,0.35);
+}
+
+.btn-green {
+  background:linear-gradient(135deg,#10b981,#059669);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(16,185,129,0.35);
+}
+
+.btn-red {
+  background:linear-gradient(135deg,#ef4444,#dc2626);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(239,68,68,0.35);
+}
+
+.btn-sm { padding:7px 14px; font-size:13px; border-radius:10px; }
+.btn-lg { padding:14px 28px; font-size:16px; border-radius:14px; }
+.btn-full { width:100%; justify-content:center; }
+
+/* ─── MAIN LAYOUT ─── */
+.main {
+  max-width:1340px;
+  margin:0 auto;
+  padding:32px 24px 80px;
+  position:relative;
+  z-index:1;
+}
+
+/* ─── HERO ─── */
+.hero {
+  text-align:center;
+  padding:32px 0 40px;
+  animation:fadeUp .6s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+.hero h1 {
+  font-family:'Baloo 2',sans-serif;
+  font-size:clamp(28px,5vw,52px);
+  font-weight:800;
+  line-height:1.1;
+  color:var(--text);
+  margin-bottom:12px;
+}
+
+.hero h1 span {
+  background:linear-gradient(135deg,#7c3aed,#f59e0b);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.hero p {
+  font-size:17px;
+  color:var(--text2);
+  max-width:560px;
+  margin:0 auto 28px;
+  font-weight:600;
+}
+
+/* ─── TAG TYPE SELECTOR ─── */
+.tag-selector {
+  display:flex;
+  gap:12px;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin-bottom:36px;
+  animation:fadeUp .6s .1s ease both;
+}
+
+.tag-type-btn {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  padding:18px 24px;
+  border-radius:20px;
+  border:3px solid transparent;
+  background:var(--surface);
+  cursor:pointer;
+  transition:all .25s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:var(--shadow);
+  min-width:120px;
+  position:relative;
+  overflow:hidden;
+}
+
+.tag-type-btn::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  opacity:0;
+  transition:opacity .2s;
+}
+
+.tag-type-btn:hover {
+  transform:translateY(-4px) scale(1.03);
+  box-shadow:var(--shadow-lg);
+}
+
+.tag-type-btn.active {
+  border-color:var(--primary);
+  background:linear-gradient(135deg,rgba(124,58,237,0.06),rgba(168,85,247,0.06));
+  box-shadow:0 0 0 4px rgba(124,58,237,0.12), var(--shadow-lg);
+}
+
+.tag-type-btn .type-icon {
+  font-size:34px;
+  line-height:1;
+  transition:transform .2s;
+}
+
+.tag-type-btn:hover .type-icon { transform:scale(1.15) rotate(-5deg); }
+
+.tag-type-btn .type-name {
+  font-size:13px;
+  font-weight:800;
+  color:var(--text);
+  letter-spacing:.2px;
+}
+
+.tag-type-btn .type-size {
+  font-size:10px;
+  color:var(--text2);
+  font-weight:600;
+  background:var(--bg);
+  padding:2px 8px;
+  border-radius:20px;
+}
+
+.tag-type-btn.active .type-name { color:var(--primary); }
+
+/* ─── EDITOR AREA ─── */
+.editor-wrap {
+  display:grid;
+  grid-template-columns:360px 1fr;
+  gap:24px;
+  align-items:start;
+  animation:fadeUp .6s .2s ease both;
+}
+
+/* ─── FORM PANEL ─── */
+.form-panel {
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+
+.panel-card {
+  background:var(--surface);
+  border-radius:var(--radius);
+  border:2px solid var(--border);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+
+.panel-head {
+  padding:16px 20px;
+  border-bottom:2px solid var(--border);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:linear-gradient(135deg,rgba(124,58,237,0.04),transparent);
+}
+
+.panel-head-icon {
+  width:32px;
+  height:32px;
+  border-radius:10px;
+  background:linear-gradient(135deg,#7c3aed,#a855f7);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:16px;
+  flex-shrink:0;
+}
+
+.panel-head-title {
+  font-size:14px;
+  font-weight:800;
+  color:var(--text);
+}
+
+.panel-body { padding:18px 20px; }
+
+/* ─── FORM ELEMENTS ─── */
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.form-group { margin-bottom:14px; }
+.form-group:last-child { margin-bottom:0; }
+
+.label {
+  display:block;
+  font-size:12px;
+  font-weight:800;
+  color:var(--primary);
+  margin-bottom:6px;
+  text-transform:uppercase;
+  letter-spacing:.6px;
+}
+
+.input, .select, textarea.input {
+  width:100%;
+  padding:10px 14px;
+  border:2px solid var(--border);
+  border-radius:12px;
+  font-family:'Nunito',sans-serif;
+  font-size:14px;
+  font-weight:600;
+  color:var(--text);
+  background:var(--bg);
+  transition:all .2s;
+  outline:none;
+}
+
+.input:focus, .select:focus, textarea.input:focus {
+  border-color:var(--primary);
+  background:#fff;
+  box-shadow:0 0 0 4px rgba(124,58,237,0.1);
+}
+
+.select {
+  cursor:pointer;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237c3aed' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 14px center;
+  background-color:var(--bg);
+  padding-right:36px;
+}
+
+/* ─── COLOR PALETTE ─── */
+.palette {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.color-swatch {
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  cursor:pointer;
+  border:3px solid transparent;
+  transition:all .2s cubic-bezier(.34,1.56,.64,1);
+  position:relative;
+  flex-shrink:0;
+}
+
+.color-swatch:hover { transform:scale(1.25); }
+
+.color-swatch.active {
+  border-color:#fff;
+  box-shadow:0 0 0 3px var(--primary);
+  transform:scale(1.2);
+}
+
+/* ─── EMOJI PICKER ─── */
+.emoji-grid {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+
+.emoji-btn {
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  background:var(--bg);
+  border:2px solid var(--border);
+  font-size:18px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:all .2s cubic-bezier(.34,1.56,.64,1);
+}
+
+.emoji-btn:hover { transform:scale(1.3); background:var(--border); }
+.emoji-btn.active { background:linear-gradient(135deg,#7c3aed,#a855f7); border-color:var(--primary); }
+
+/* ─── SHAPE SELECTOR ─── */
+.shape-grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+}
+
+.shape-btn {
+  padding:10px 6px;
+  border-radius:10px;
+  background:var(--bg);
+  border:2px solid var(--border);
+  cursor:pointer;
+  text-align:center;
+  font-size:11px;
+  font-weight:800;
+  color:var(--text2);
+  transition:all .2s cubic-bezier(.34,1.56,.64,1);
+}
+
+.shape-btn:hover { border-color:var(--primary); color:var(--primary); transform:scale(1.05); }
+.shape-btn.active { background:linear-gradient(135deg,#7c3aed,#a855f7); border-color:var(--primary); color:#fff; }
+.shape-btn .shape-icon { font-size:20px; display:block; margin-bottom:2px; }
+
+/* ─── FONT SELECTOR ─── */
+.font-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.font-btn {
+  padding:10px 14px;
+  border-radius:10px;
+  background:var(--bg);
+  border:2px solid var(--border);
+  cursor:pointer;
+  font-size:15px;
+  font-weight:700;
+  color:var(--text);
+  transition:all .2s;
+  text-align:center;
+}
+
+.font-btn:hover { border-color:var(--primary); }
+.font-btn.active { background:linear-gradient(135deg,#7c3aed,#a855f7); border-color:var(--primary); color:#fff; }
+
+/* ─── TOGGLE ─── */
+.toggle-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:10px 0;
+  border-bottom:1px dashed var(--border);
+}
+
+.toggle-row:last-child { border-bottom:none; }
+
+.toggle-label { font-size:13px; font-weight:700; color:var(--text); }
+.toggle-sub { font-size:11px; color:var(--text2); }
+
+.toggle {
+  position:relative;
+  width:44px;
+  height:24px;
+  flex-shrink:0;
+}
+
+.toggle input { opacity:0; width:0; height:0; }
+
+.toggle-slider {
+  position:absolute;
+  cursor:pointer;
+  inset:0;
+  background:#d1d5db;
+  border-radius:24px;
+  transition:.3s;
+}
+
+.toggle-slider::before {
+  content:'';
+  position:absolute;
+  width:18px;
+  height:18px;
+  left:3px;
+  bottom:3px;
+  background:#fff;
+  border-radius:50%;
+  transition:.3s;
+  box-shadow:0 1px 3px rgba(0,0,0,.2);
+}
+
+.toggle input:checked + .toggle-slider { background:linear-gradient(135deg,#7c3aed,#a855f7); }
+.toggle input:checked + .toggle-slider::before { transform:translateX(20px); }
+
+/* ─── PREVIEW PANEL ─── */
+.preview-panel {
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  position:sticky;
+  top:88px;
+}
+
+.preview-canvas {
+  background:#fff;
+  border-radius:var(--radius);
+  border:2px solid var(--border);
+  box-shadow:var(--shadow-lg);
+  padding:32px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.preview-topbar {
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:24px;
+}
+
+.preview-label {
+  font-size:12px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  color:var(--text3);
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.preview-label::before {
+  content:'';
+  display:inline-block;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#10b981;
+  animation:pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:.5; transform:scale(1.4); }
+}
+
+.preview-zoom {
+  display:flex;
+  gap:6px;
+}
+
+.zoom-btn {
+  width:28px;
+  height:28px;
+  border-radius:8px;
+  border:2px solid var(--border);
+  background:var(--bg);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:14px;
+  font-weight:800;
+  transition:all .2s;
+  color:var(--text2);
+}
+
+.zoom-btn:hover { border-color:var(--primary); color:var(--primary); }
+
+/* ─── THE LABELS (core output) ─── */
+.labels-stage {
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:16px;
+  transform-origin:center top;
+  transition:transform .3s;
+}
+
+/* BOOK LABEL */
+.label-book {
+  width:280px;
+  font-family:'Nunito',sans-serif;
+  position:relative;
+  overflow:hidden;
+}
+
+.label-book.shape-rect { border-radius:8px; }
+.label-book.shape-round { border-radius:20px; }
+.label-book.shape-pill { border-radius:50px; }
+.label-book.shape-wave { border-radius:40% 60% 60% 40% / 40% 40% 60% 60%; }
+
+.label-book-inner {
+  padding:16px 18px;
+  position:relative;
+  z-index:1;
+}
+
+.lbl-school {
+  font-size:9px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:1.2px;
+  opacity:.7;
+  margin-bottom:4px;
+}
+
+.lbl-name {
+  font-size:18px;
+  font-weight:900;
+  line-height:1.1;
+  margin-bottom:6px;
+}
+
+.lbl-details {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.lbl-chip {
+  font-size:10px;
+  font-weight:800;
+  padding:3px 10px;
+  border-radius:20px;
+  background:rgba(255,255,255,0.25);
+}
+
+.lbl-icon {
+  position:absolute;
+  right:14px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:40px;
+  opacity:.15;
+  line-height:1;
+}
+
+.lbl-accent-bar {
+  height:5px;
+  width:100%;
+}
+
+/* BOTTLE LABEL */
+.label-bottle {
+  width:200px;
+  font-family:'Nunito',sans-serif;
+  position:relative;
+  overflow:hidden;
+}
+
+.label-bottle.shape-rect { border-radius:8px; }
+.label-bottle.shape-round { border-radius:20px; }
+.label-bottle.shape-pill { border-radius:100px; }
+.label-bottle.shape-wave { border-radius:40% 60% 60% 40% / 40% 40% 60% 60%; }
+
+.label-bottle-inner {
+  padding:14px 16px;
+  text-align:center;
+  position:relative;
+  z-index:1;
+  min-height:80px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+}
+
+.lbl-bottle-emoji { font-size:28px; line-height:1; }
+.lbl-bottle-name { font-size:17px; font-weight:900; line-height:1.1; }
+.lbl-bottle-sub { font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:1px; opacity:.7; }
+.lbl-bottle-chip {
+  font-size:10px;
+  font-weight:800;
+  padding:3px 12px;
+  border-radius:20px;
+  background:rgba(255,255,255,0.3);
+  margin-top:2px;
+}
+
+/* BAG TAG */
+.label-bag {
+  position:relative;
+  font-family:'Nunito',sans-serif;
+}
+
+.bag-tag-shape {
+  width:110px;
+  min-height:160px;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+
+.bag-tag-shape.shape-rect { border-radius:10px; }
+.bag-tag-shape.shape-round { border-radius:20px; }
+.bag-tag-shape.shape-pill { border-radius:55px 55px 55px 55px; }
+.bag-tag-shape.shape-wave { border-radius:30% 70% 70% 30% / 30% 30% 70% 70%; }
+
+.bag-hole {
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:var(--bg);
+  border:3px solid rgba(255,255,255,0.5);
+  margin:10px auto 6px;
+  position:relative;
+  z-index:2;
+  flex-shrink:0;
+}
+
+.bag-tag-inner {
+  flex:1;
+  padding:6px 10px 14px;
+  text-align:center;
+  position:relative;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+
+.lbl-bag-emoji { font-size:30px; line-height:1; }
+.lbl-bag-name { font-size:14px; font-weight:900; line-height:1.1; word-break:break-word; }
+.lbl-bag-sub { font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:.8px; opacity:.65; }
+.lbl-bag-divider { width:60%; height:2px; border-radius:2px; background:rgba(255,255,255,0.35); }
+.lbl-bag-class { font-size:13px; font-weight:900; }
+
+.bag-ribbon {
+  width:14px;
+  height:34px;
+  border-radius:3px;
+  margin:0 auto;
+  background:rgba(0,0,0,0.15);
+  flex-shrink:0;
+}
+
+/* ─── ALL 3 LABELS TOGETHER ─── */
+.labels-trio {
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  align-items:center;
+  width:100%;
+}
+
+.trio-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  gap:16px;
+}
+
+.trio-item {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+}
+
+.trio-caption {
+  font-size:11px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.8px;
+  color:var(--text2);
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+
+/* ─── MULTIPLIED PREVIEW (print grid) ─── */
+.print-multiplied {
+  display:grid;
+  gap:12px;
+  width:100%;
+}
+
+/* ─── EXPORT PANEL ─── */
+.export-panel {
+  background:var(--surface);
+  border-radius:var(--radius);
+  border:2px solid var(--border);
+  box-shadow:var(--shadow);
+  padding:20px;
+}
+
+.export-title {
+  font-size:14px;
+  font-weight:800;
+  color:var(--text);
+  margin-bottom:14px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.export-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:14px;
+}
+
+.export-option {
+  padding:14px;
+  border-radius:12px;
+  border:2px solid var(--border);
+  background:var(--bg);
+  cursor:pointer;
+  text-align:center;
+  transition:all .2s;
+}
+
+.export-option:hover {
+  border-color:var(--primary);
+  background:rgba(124,58,237,0.04);
+  transform:translateY(-2px);
+}
+
+.export-option .eo-icon { font-size:24px; margin-bottom:4px; }
+.export-option .eo-label { font-size:12px; font-weight:800; color:var(--text); }
+.export-option .eo-sub { font-size:10px; color:var(--text2); }
+
+/* ─── NOTIFICATION ─── */
+.notif {
+  position:fixed;
+  bottom:24px;
+  right:24px;
+  background:#fff;
+  border-radius:16px;
+  box-shadow:0 8px 40px rgba(0,0,0,.18);
+  padding:16px 20px;
+  z-index:1000;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  transform:translateY(120%);
+  transition:all .4s cubic-bezier(.34,1.56,.64,1);
+  border-left:5px solid #10b981;
+  max-width:320px;
+}
+
+.notif.show { transform:translateY(0); }
+.notif.error { border-left-color:#ef4444; }
+.notif-icon { font-size:22px; }
+.notif-title { font-size:14px; font-weight:800; color:var(--text); }
+.notif-sub { font-size:12px; color:var(--text2); }
+
+/* ─── RANGE ─── */
+input[type=range] {
+  width:100%;
+  accent-color:var(--primary);
+  height:4px;
+}
+
+/* ─── TIPS ─── */
+.tip-row {
+  background:linear-gradient(135deg,rgba(124,58,237,0.06),rgba(168,85,247,0.04));
+  border:2px solid rgba(124,58,237,0.15);
+  border-radius:14px;
+  padding:14px 16px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:13px;
+  font-weight:700;
+  color:var(--primary);
+}
+
+/* ─── SECTION TABS ─── */
+.tabs-row {
+  display:flex;
+  gap:4px;
+  background:var(--border);
+  border-radius:14px;
+  padding:4px;
+  margin-bottom:16px;
+}
+
+.tab-btn {
+  flex:1;
+  padding:9px;
+  border-radius:11px;
+  font-size:13px;
+  font-weight:800;
+  color:var(--text2);
+  cursor:pointer;
+  text-align:center;
+  transition:all .2s;
+  border:none;
+  background:transparent;
+}
+
+.tab-btn.active {
+  background:#fff;
+  color:var(--primary);
+  box-shadow:0 2px 10px rgba(124,58,237,0.1);
+}
+
+/* ─── LOGO UPLOAD ─── */
+.logo-upload-area {
+  border:2px dashed var(--border);
+  border-radius:12px;
+  padding:16px;
+  text-align:center;
+  cursor:pointer;
+  transition:all .2s;
+  background:var(--bg);
+}
+
+.logo-upload-area:hover {
+  border-color:var(--primary);
+  background:rgba(124,58,237,0.04);
+}
+
+.logo-preview-sm {
+  width:52px;
+  height:52px;
+  border-radius:12px;
+  background:var(--bg);
+  border:2px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:26px;
+  overflow:hidden;
+  flex-shrink:0;
+}
+
+.logo-preview-sm img { width:100%; height:100%; object-fit:cover; }
+
+/* ─── SCROLL ─── */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:#d1d5db; border-radius:3px; }
+
+/* ─── PRINT ─── */
+@media print {
+  body * { visibility:hidden; }
+  #printArea, #printArea * { visibility:visible; }
+  #printArea {
+    position:fixed;
+    top:0; left:0;
+    width:210mm;
+    background:#fff;
+    padding:10mm;
+    display:grid !important;
+  }
+}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1000px) {
+  .editor-wrap { grid-template-columns:1fr; }
+  .preview-panel { position:static; }
+}
+
+@media(max-width:600px) {
+  .header { padding:0 16px; }
+  .main { padding:20px 14px 60px; }
+  .tag-selector { gap:8px; }
+  .tag-type-btn { min-width:90px; padding:14px 16px; }
+  .trio-row { flex-direction:column; }
+}
+
+/* ─── CONFETTI ─── */
+.confetti-piece {
+  position:fixed;
+  width:10px;
+  height:10px;
+  border-radius:2px;
+  animation:confettiFall 3s ease-in forwards;
+  z-index:9999;
+  pointer-events:none;
+}
+
+@keyframes confettiFall {
+  0% { transform:translateY(-20px) rotate(0deg); opacity:1; }
+  100% { transform:translateY(100vh) rotate(720deg); opacity:0; }
+}
+
+/* ─── BADGE ─── */
+.new-badge {
+  display:inline-block;
+  background:linear-gradient(135deg,#f59e0b,#f97316);
+  color:#fff;
+  font-size:9px;
+  font-weight:900;
+  padding:2px 7px;
+  border-radius:20px;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+  margin-left:6px;
+  vertical-align:middle;
+}
+
+/* active type highlight colors */
+.type-book .tag-type-btn.active { --primary:#2563eb; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-badge">🏷️</div>
+    <div>
+      <div class="logo-name">TagKid</div>
+      <div class="logo-tagline">Student Label & Name Slip Maker</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-outline btn-sm" onclick="showAllThree()">👁 Preview All</button>
+    <button class="btn btn-amber btn-sm" onclick="exportPDF()">⬇ PDF</button>
+    <button class="btn btn-primary btn-sm" onclick="doPrint()">🖨️ Print</button>
+  </div>
+</header>
+
+<div class="main">
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Make Name Labels Kids<br><span>Actually Love 🎒</span></h1>
+    <p>Design custom labels for books, water bottles, and bag tags — print-ready in seconds.</p>
+  </div>
+
+  <!-- TAG TYPE SELECTOR -->
+  <div class="tag-selector">
+    <div class="tag-type-btn active" onclick="setTagType('all',this)" id="typeAll">
+      <div class="type-icon">✨</div>
+      <div class="type-name">All 3 Labels</div>
+      <div class="type-size">Full Set</div>
+    </div>
+    <div class="tag-type-btn" onclick="setTagType('book',this)" id="typeBook">
+      <div class="type-icon">📚</div>
+      <div class="type-name">Book Label</div>
+      <div class="type-size">90×35 mm</div>
+    </div>
+    <div class="tag-type-btn" onclick="setTagType('bottle',this)" id="typeBottle">
+      <div class="type-icon">💧</div>
+      <div class="type-name">Bottle Label</div>
+      <div class="type-size">80×50 mm</div>
+    </div>
+    <div class="tag-type-btn" onclick="setTagType('bag',this)" id="typeBag">
+      <div class="type-icon">🎒</div>
+      <div class="type-name">Bag Tag</div>
+      <div class="type-size">45×65 mm</div>
+    </div>
+    <div class="tag-type-btn" onclick="setTagType('shoe',this)" id="typeShoe">
+      <div class="type-icon">👟</div>
+      <div class="type-name">Shoe Tag</div>
+      <div class="type-size">70×25 mm</div>
+    </div>
+    <div class="tag-type-btn" onclick="setTagType('pencil',this)" id="typePencil">
+      <div class="type-icon">✏️</div>
+      <div class="type-name">Pencil Wrap</div>
+      <div class="type-size">Strip</div>
+    </div>
+    <div class="tag-type-btn" onclick="setTagType('tiffin',this)" id="typeTiffin">
+      <div class="type-icon">🍱</div>
+      <div class="type-name">Tiffin Label</div>
+      <div class="type-size">70×40 mm</div>
+    </div>
+  </div>
+
+  <!-- EDITOR -->
+  <div class="editor-wrap">
+    <!-- FORM PANEL -->
+    <div class="form-panel" id="formPanel">
+
+      <!-- Student Info -->
+      <div class="panel-card">
+        <div class="panel-head">
+          <div class="panel-head-icon">👤</div>
+          <div class="panel-head-title">Student Details</div>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label class="label">Student Name</label>
+            <input class="input" id="fName" placeholder="e.g. Arjun Kumar" value="Arjun Kumar" oninput="live()">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="label">Class</label>
+              <input class="input" id="fClass" placeholder="e.g. 5-B" value="5 - B" oninput="live()">
+            </div>
+            <div class="form-group">
+              <label class="label">Roll No.</label>
+              <input class="input" id="fRoll" placeholder="24" value="24" oninput="live()">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="label">School Name</label>
+            <input class="input" id="fSchool" placeholder="e.g. St. Mary's School" value="St. Mary's School" oninput="live()">
+          </div>
+          <div class="form-group">
+            <label class="label">Section / House</label>
+            <input class="input" id="fSection" placeholder="e.g. Blue House" value="Blue House" oninput="live()">
+          </div>
+          <div class="form-group">
+            <label class="label">Contact Number</label>
+            <input class="input" id="fContact" placeholder="+91 98765 43210" value="+91 98765 43210" oninput="live()">
+          </div>
+          <div class="form-group">
+            <label class="label">Extra Text (optional)</label>
+            <input class="input" id="fExtra" placeholder="e.g. Bus Route 5B" value="Bus Route 5B" oninput="live()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Design -->
+      <div class="panel-card">
+        <div class="panel-head">
+          <div class="panel-head-icon">🎨</div>
+          <div class="panel-head-title">Colors & Theme</div>
+        </div>
+        <div class="panel-body">
+          <div class="tabs-row">
+            <button class="tab-btn active" onclick="switchTab('color',this)">Color</button>
+            <button class="tab-btn" onclick="switchTab('gradient',this)">Gradient</button>
+            <button class="tab-btn" onclick="switchTab('pattern',this)">Pattern</button>
+          </div>
+          <div id="tab-color">
+            <div class="form-group">
+              <label class="label">Background Color</label>
+              <div class="palette" id="bgPalette">
+                <!-- filled by JS -->
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="label">Text Color</label>
+              <div class="palette" id="textPalette"></div>
+            </div>
+            <div class="form-group">
+              <label class="label">Accent / Bar Color</label>
+              <div class="palette" id="accentPalette"></div>
+            </div>
+          </div>
+          <div id="tab-gradient" style="display:none">
+            <div class="form-group">
+              <label class="label">Choose Gradient</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="gradientGrid"></div>
+            </div>
+          </div>
+          <div id="tab-pattern" style="display:none">
+            <div class="form-group">
+              <label class="label">Background Pattern</label>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px" id="patternGrid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shape & Font -->
+      <div class="panel-card">
+        <div class="panel-head">
+          <div class="panel-head-icon">✏️</div>
+          <div class="panel-head-title">Shape & Typography</div>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label class="label">Label Shape</label>
+            <div class="shape-grid" id="shapeGrid">
+              <div class="shape-btn active" onclick="setShape('rect',this)"><span class="shape-icon">▬</span>Rect</div>
+              <div class="shape-btn" onclick="setShape('round',this)"><span class="shape-icon">⬜</span>Round</div>
+              <div class="shape-btn" onclick="setShape('pill',this)"><span class="shape-icon">💊</span>Pill</div>
+              <div class="shape-btn" onclick="setShape('wave',this)"><span class="shape-icon">🫧</span>Blob</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="label">Font Style</label>
+            <div class="font-grid" id="fontGrid">
+              <div class="font-btn active" style="font-family:'Nunito'" onclick="setFont('Nunito',this)">Nunito</div>
+              <div class="font-btn" style="font-family:'Baloo 2'" onclick="setFont('Baloo 2',this)">Baloo</div>
+              <div class="font-btn" style="font-family:'Caveat'" onclick="setFont('Caveat',this)">Handwritten</div>
+              <div class="font-btn" style="font-family:'Syne'" onclick="setFont('Syne',this)">Bold Syne</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="label">Font Size: <span id="fontSizeVal">100</span>%</label>
+            <input type="range" min="70" max="140" value="100" id="fontSize" oninput="document.getElementById('fontSizeVal').textContent=this.value;live()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Emoji / Icon -->
+      <div class="panel-card">
+        <div class="panel-head">
+          <div class="panel-head-icon">😊</div>
+          <div class="panel-head-title">Icon / Emoji</div>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label class="label">Choose an Icon</label>
+            <div class="emoji-grid" id="emojiGrid"></div>
+          </div>
+          <div class="form-group">
+            <label class="label">Custom Emoji</label>
+            <input class="input" id="customEmoji" placeholder="Paste any emoji 🦁" maxlength="4" oninput="setCustomEmoji(this.value)">
+          </div>
+        </div>
+      </div>
+
+      <!-- Options -->
+      <div class="panel-card">
+        <div class="panel-head">
+          <div class="panel-head-icon">⚙️</div>
+          <div class="panel-head-title">Label Options</div>
+        </div>
+        <div class="panel-body">
+          <div class="toggle-row">
+            <div><div class="toggle-label">Show School Name</div><div class="toggle-sub">Display on all labels</div></div>
+            <label class="toggle"><input type="checkbox" id="optSchool" checked onchange="live()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Show Contact Number</div><div class="toggle-sub">For lost & found</div></div>
+            <label class="toggle"><input type="checkbox" id="optContact" checked onchange="live()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Show Roll Number</div></div>
+            <label class="toggle"><input type="checkbox" id="optRoll" checked onchange="live()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Show Section / House</div></div>
+            <label class="toggle"><input type="checkbox" id="optSection" onchange="live()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Show Extra Text</div></div>
+            <label class="toggle"><input type="checkbox" id="optExtra" checked onchange="live()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Border / Frame</div><div class="toggle-sub">Decorative border</div></div>
+            <label class="toggle"><input type="checkbox" id="optBorder" onchange="live()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="form-group" style="margin-top:14px">
+            <label class="label">Copies per Sheet</label>
+            <select class="select" id="copies">
+              <option value="2">2 copies</option>
+              <option value="4" selected>4 copies</option>
+              <option value="6">6 copies</option>
+              <option value="8">8 copies</option>
+              <option value="12">12 copies</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREVIEW PANEL -->
+    <div class="preview-panel">
+      <div class="preview-canvas" id="previewCanvas">
+        <div class="preview-topbar">
+          <div class="preview-label">Live Preview</div>
+          <div class="preview-zoom">
+            <div class="zoom-btn" onclick="zoom(-0.1)">−</div>
+            <div class="zoom-btn" onclick="zoom(0.1)">+</div>
+            <div class="zoom-btn" onclick="zoom(0)" title="Reset">↺</div>
+          </div>
+        </div>
+        <div class="labels-stage" id="labelsStage">
+          <!-- rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Export -->
+      <div class="export-panel">
+        <div class="export-title">📦 Export & Print</div>
+        <div class="export-grid">
+          <div class="export-option" onclick="exportPDF()">
+            <div class="eo-icon">📄</div>
+            <div class="eo-label">PDF (A4)</div>
+            <div class="eo-sub">Print-ready</div>
+          </div>
+          <div class="export-option" onclick="exportPNG()">
+            <div class="eo-icon">🖼️</div>
+            <div class="eo-label">PNG Image</div>
+            <div class="eo-sub">High-res</div>
+          </div>
+          <div class="export-option" onclick="exportJPEG()">
+            <div class="eo-icon">📸</div>
+            <div class="eo-label">JPEG</div>
+            <div class="eo-sub">Small size</div>
+          </div>
+          <div class="export-option" onclick="doPrint()">
+            <div class="eo-icon">🖨️</div>
+            <div class="eo-label">Direct Print</div>
+            <div class="eo-sub">Instant</div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" onclick="exportPDF()">
+          ⬇ Download Full Label Sheet PDF
+        </button>
+        <div style="margin-top:10px;text-align:center;font-size:12px;color:var(--text2);font-weight:700">
+          A4 sheet · <span id="copiesInfo">4 copies</span> · Cut lines included
+        </div>
+      </div>
+
+      <!-- Tip -->
+      <div class="tip-row">
+        💡 <span>Print on sticker paper (A4 glossy) for waterproof, peel & stick labels!</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif">
+  <div class="notif-icon" id="notifIcon">✅</div>
+  <div>
+    <div class="notif-title" id="notifTitle">Done!</div>
+    <div class="notif-sub" id="notifSub"></div>
+  </div>
+</div>
+
+<!-- Print area -->
+<div id="printArea" style="display:none"></div>
+
+<script>
+// ═══════════════════════════════
+//  STATE
+// ═══════════════════════════════
+const state = {
+  tagType: 'all',
+  bg: '#7c3aed',
+  text: '#ffffff',
+  accent: '#f59e0b',
+  gradient: null,
+  pattern: null,
+  shape: 'rect',
+  font: 'Nunito',
+  emoji: '⭐',
+  fontSize: 100,
+};
+
+// ═══════════════════════════════
+//  PALETTES
+// ═══════════════════════════════
+const BG_COLORS = [
+  '#7c3aed','#2563eb','#0891b2','#059669','#16a34a',
+  '#ca8a04','#dc2626','#db2777','#9333ea','#ea580c',
+  '#0f172a','#1e293b','#374151','#ffffff','#f1f5f9',
+  '#fef3c7','#dbeafe','#dcfce7','#ffe4e6','#f3e8ff',
+];
+
+const TEXT_COLORS = [
+  '#ffffff','#f1f5f9','#fef3c7','#0f172a','#1e1b4b',
+  '#1e40af','#14532d','#7c2d12','#4c1d95','#831843',
+];
+
+const ACCENT_COLORS = [
+  '#f59e0b','#fbbf24','#ef4444','#10b981','#3b82f6',
+  '#8b5cf6','#ec4899','#06b6d4','#ffffff','#000000',
+];
+
+const GRADIENTS = [
+  {label:'🌈 Violet Dream', value:'linear-gradient(135deg,#7c3aed,#ec4899)'},
+  {label:'🌊 Ocean Blue',   value:'linear-gradient(135deg,#0ea5e9,#2563eb)'},
+  {label:'🌿 Forest',       value:'linear-gradient(135deg,#059669,#16a34a)'},
+  {label:'🔥 Sunset',       value:'linear-gradient(135deg,#f59e0b,#ef4444)'},
+  {label:'🌸 Cherry',       value:'linear-gradient(135deg,#f472b6,#e879f9)'},
+  {label:'🌑 Dark',         value:'linear-gradient(135deg,#0f172a,#334155)'},
+  {label:'☀️ Golden',       value:'linear-gradient(135deg,#fbbf24,#f59e0b)'},
+  {label:'🍬 Candy',        value:'linear-gradient(135deg,#fb7185,#a855f7)'},
+];
+
+const PATTERNS = [
+  {label:'Stars ⭐',   css:'radial-gradient(circle,rgba(255,255,255,0.25) 1px,transparent 1px)',size:'16px 16px'},
+  {label:'Dots 🔵',   css:'radial-gradient(circle,rgba(255,255,255,0.3) 2px,transparent 2px)',size:'14px 14px'},
+  {label:'Stripes 〰',css:'repeating-linear-gradient(45deg,rgba(255,255,255,0.1) 0,rgba(255,255,255,0.1) 2px,transparent 2px,transparent 12px)',size:'auto'},
+  {label:'Grid #',    css:'linear-gradient(rgba(255,255,255,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.1) 1px,transparent 1px)',size:'20px 20px'},
+  {label:'Waves 🌊',  css:'repeating-linear-gradient(-45deg,rgba(255,255,255,0.08) 0,rgba(255,255,255,0.08) 5px,transparent 5px,transparent 15px)',size:'auto'},
+  {label:'None ✕',    css:'none',size:'auto'},
+];
+
+const EMOJIS = ['⭐','🌟','🎒','📚','💧','🏫','🌈','🦁','🐯','🚀','🎯','💎','🌺','🦋','🎵','🏆','❤️','🍎','✏️','🎨'];
+
+// ═══════════════════════════════
+//  INIT
+// ═══════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  buildPalette('bgPalette', BG_COLORS, 'bg');
+  buildPalette('textPalette', TEXT_COLORS, 'text');
+  buildPalette('accentPalette', ACCENT_COLORS, 'accent');
+  buildGradients();
+  buildPatterns();
+  buildEmojis();
+  live();
+  // mark first bg color
+  document.querySelector('#bgPalette .color-swatch').classList.add('active');
+  document.querySelector('#textPalette .color-swatch').classList.add('active');
+  document.querySelector('#accentPalette .color-swatch').classList.add('active');
+  setTimeout(() => showNotif('👋','Welcome to TagKid!','Customize and print labels in seconds'), 800);
+  document.getElementById('copies').addEventListener('change', e => {
+    document.getElementById('copiesInfo').textContent = e.target.value + ' copies';
+  });
+});
+
+function buildPalette(id, colors, key) {
+  const el = document.getElementById(id);
+  el.innerHTML = colors.map((c,i) =>
+    `<div class="color-swatch${i===0?' active':''}" style="background:${c}" onclick="setColor('${key}','${c}',this)" title="${c}"></div>`
+  ).join('');
+}
+
+function buildGradients() {
+  const el = document.getElementById('gradientGrid');
+  el.innerHTML = GRADIENTS.map((g,i) =>
+    `<div onclick="setGradient('${g.value}',this)" style="height:44px;border-radius:10px;background:${g.value};cursor:pointer;border:3px solid transparent;transition:all .2s;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4)" class="grad-btn${i===0?' active':''}">${g.label}</div>`
+  ).join('');
+}
+
+function buildPatterns() {
+  const el = document.getElementById('patternGrid');
+  el.innerHTML = PATTERNS.map((p,i) =>
+    `<div onclick="setPattern('${p.css.replace(/'/g,"\\'")}','${p.size}',this)" style="height:52px;border-radius:10px;background:${state.bg} ${p.css};background-size:${p.size};cursor:pointer;border:3px solid ${i===PATTERNS.length-1?'var(--primary)':'transparent'};display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:11px;font-weight:800;color:rgba(255,255,255,.9);text-shadow:0 1px 2px rgba(0,0,0,.5);transition:all .2s" class="pat-btn">${p.label}</div>`
+  ).join('');
+}
+
+function buildEmojis() {
+  const el = document.getElementById('emojiGrid');
+  el.innerHTML = EMOJIS.map((e,i) =>
+    `<div class="emoji-btn${i===0?' active':''}" onclick="setEmoji('${e}',this)">${e}</div>`
+  ).join('');
+}
+
+// ═══════════════════════════════
+//  SETTERS
+// ═══════════════════════════════
+function setColor(key, val, el) {
+  state[key] = val;
+  state.gradient = null;
+  const parentId = {bg:'bgPalette',text:'textPalette',accent:'accentPalette'}[key];
+  document.querySelectorAll(`#${parentId} .color-swatch`).forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  live();
+}
+
+function setGradient(val, el) {
+  state.gradient = val;
+  state.pattern = null;
+  document.querySelectorAll('.grad-btn').forEach(b=>b.style.borderColor='transparent');
+  el.style.borderColor='#fff';
+  live();
+}
+
+function setPattern(css, size, el) {
+  state.pattern = {css, size};
+  state.gradient = null;
+  document.querySelectorAll('.pat-btn').forEach(b=>b.style.borderColor='transparent');
+  el.style.borderColor='#fff';
+  live();
+}
+
+function setShape(val, el) {
+  state.shape = val;
+  document.querySelectorAll('#shapeGrid .shape-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  live();
+}
+
+function setFont(val, el) {
+  state.font = val;
+  document.querySelectorAll('#fontGrid .font-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  live();
+}
+
+function setEmoji(val, el) {
+  state.emoji = val;
+  document.querySelectorAll('#emojiGrid .emoji-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('customEmoji').value = '';
+  live();
+}
+
+function setCustomEmoji(val) {
+  if(val.trim()) {
+    state.emoji = val.trim();
+    document.querySelectorAll('#emojiGrid .emoji-btn').forEach(b=>b.classList.remove('active'));
+    live();
+  }
+}
+
+function setTagType(type, el) {
+  state.tagType = type;
+  document.querySelectorAll('.tag-type-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  live();
+}
+
+function switchTab(tab, el) {
+  ['color','gradient','pattern'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t===tab?'block':'none';
+  });
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function zoom(delta) {
+  const stage = document.getElementById('labelsStage');
+  const current = parseFloat(stage.dataset.scale||'1');
+  const next = delta === 0 ? 1 : Math.max(0.5, Math.min(2, current + delta));
+  stage.dataset.scale = next;
+  stage.style.transform = `scale(${next})`;
+}
+
+// ═══════════════════════════════
+//  DATA HELPERS
+// ═══════════════════════════════
+function getData() {
+  return {
+    name:    document.getElementById('fName').value || 'Student Name',
+    cls:     document.getElementById('fClass').value || '',
+    roll:    document.getElementById('fRoll').value || '',
+    school:  document.getElementById('fSchool').value || '',
+    section: document.getElementById('fSection').value || '',
+    contact: document.getElementById('fContact').value || '',
+    extra:   document.getElementById('fExtra').value || '',
+    showSchool:  document.getElementById('optSchool').checked,
+    showContact: document.getElementById('optContact').checked,
+    showRoll:    document.getElementById('optRoll').checked,
+    showSection: document.getElementById('optSection').checked,
+    showExtra:   document.getElementById('optExtra').checked,
+    border:      document.getElementById('optBorder').checked,
+    fontSize: parseInt(document.getElementById('fontSize').value),
+  };
+}
+
+function getBg() {
+  if(state.gradient) return state.gradient;
+  return state.bg;
+}
+
+function getFullBg() {
+  if(state.gradient) return state.gradient;
+  if(state.pattern && state.pattern.css !== 'none') {
+    return `${state.bg}`;
+  }
+  return state.bg;
+}
+
+function getPatternOverlay() {
+  if(state.pattern && state.pattern.css !== 'none') {
+    return `background-image:${state.pattern.css};background-size:${state.pattern.size};`;
+  }
+  return '';
+}
+
+function getBorder(d) {
+  return d.border ? `border:3px solid ${state.accent};` : '';
+}
+
+function scaleStyle(pct) {
+  return `font-size:${pct}%;`;
+}
+
+// ═══════════════════════════════
+//  LABEL RENDERERS
+// ═══════════════════════════════
+
+function renderBookLabel(d, mini=false) {
+  const bgStyle = state.gradient ? `background:${state.gradient}` : `background:${state.bg}`;
+  const patStyle = getPatternOverlay();
+  const chips = [];
+  if(d.showRoll && d.roll) chips.push(`Roll: ${d.roll}`);
+  if(d.showSection && d.section) chips.push(d.section);
+  if(d.showExtra && d.extra) chips.push(d.extra);
+  const w = mini ? '220px' : '310px';
+  return `
+<div class="label-book shape-${state.shape}" style="width:${w};${bgStyle};${getBorder(d)}font-family:'${state.font}',sans-serif;${scaleStyle(d.fontSize)}" id="${mini?'':'bookLabel'}">
+  <div style="position:absolute;inset:0;${patStyle}border-radius:inherit;pointer-events:none;z-index:0"></div>
+  <div style="height:6px;background:${state.accent};border-radius:inherit inherit 0 0"></div>
+  <div class="label-book-inner" style="position:relative;z-index:1">
+    ${d.showSchool && d.school ? `<div class="lbl-school" style="color:${state.text}">${d.school}</div>` : ''}
+    <div class="lbl-name" style="color:${state.text}">${d.name}</div>
+    <div class="lbl-details">
+      ${d.cls ? `<div class="lbl-chip" style="background:rgba(0,0,0,0.2);color:${state.text}">Class: ${d.cls}</div>` : ''}
+      ${chips.map(c=>`<div class="lbl-chip" style="background:rgba(0,0,0,0.15);color:${state.text}">${c}</div>`).join('')}
+    </div>
+    ${d.showContact && d.contact ? `<div style="font-size:9px;margin-top:6px;color:${state.text};opacity:.75;font-weight:700">📞 ${d.contact}</div>` : ''}
+    <div class="lbl-icon">${state.emoji}</div>
+  </div>
+</div>`;
+}
+
+function renderBottleLabel(d, mini=false) {
+  const bgStyle = state.gradient ? `background:${state.gradient}` : `background:${state.bg}`;
+  const patStyle = getPatternOverlay();
+  const w = mini ? '160px' : '210px';
+  return `
+<div class="label-bottle shape-${state.shape}" style="width:${w};${bgStyle};${getBorder(d)}font-family:'${state.font}',sans-serif;${scaleStyle(d.fontSize)}" id="${mini?'':'bottleLabel'}">
+  <div style="position:absolute;inset:0;${patStyle}border-radius:inherit;pointer-events:none;z-index:0"></div>
+  <div class="label-bottle-inner" style="position:relative;z-index:1">
+    <div class="lbl-bottle-emoji">${state.emoji}</div>
+    <div class="lbl-bottle-name" style="color:${state.text}">${d.name}</div>
+    ${d.showSchool && d.school ? `<div class="lbl-bottle-sub" style="color:${state.text}">${d.school}</div>` : ''}
+    ${d.cls ? `<div class="lbl-bottle-chip" style="background:${state.accent};color:#fff">Class ${d.cls}</div>` : ''}
+    ${d.showContact && d.contact ? `<div style="font-size:9px;color:${state.text};opacity:.7;font-weight:700;margin-top:2px">📞 ${d.contact}</div>` : ''}
+    ${d.showExtra && d.extra ? `<div style="font-size:9px;color:${state.text};opacity:.65;font-weight:700">${d.extra}</div>` : ''}
+  </div>
+</div>`;
+}
+
+function renderBagTag(d, mini=false) {
+  const bgStyle = state.gradient ? `background:${state.gradient}` : `background:${state.bg}`;
+  const patStyle = getPatternOverlay();
+  const w = mini ? '90px' : '115px';
+  const h = mini ? '140px' : '170px';
+  return `
+<div class="label-bag" id="${mini?'':'bagLabel'}">
+  <div class="bag-tag-shape shape-${state.shape}" style="width:${w};min-height:${h};${bgStyle};${getBorder(d)}font-family:'${state.font}',sans-serif;${scaleStyle(mini?Math.min(d.fontSize,90):d.fontSize)}">
+    <div style="position:absolute;inset:0;${patStyle}border-radius:inherit;pointer-events:none;z-index:0"></div>
+    <div class="bag-hole"></div>
+    <div class="bag-tag-inner" style="position:relative;z-index:1">
+      <div class="lbl-bag-emoji">${state.emoji}</div>
+      <div class="lbl-bag-name" style="color:${state.text}">${d.name}</div>
+      <div class="lbl-bag-divider" style="background:${state.accent}"></div>
+      ${d.cls ? `<div class="lbl-bag-class" style="color:${state.text}">${d.cls}</div>` : ''}
+      ${d.showSchool && d.school ? `<div class="lbl-bag-sub" style="color:${state.text}">${d.school}</div>` : ''}
+      ${d.showContact && d.contact ? `<div style="font-size:8px;color:${state.text};opacity:.75;font-weight:800;margin-top:4px;word-break:break-all">${d.contact}</div>` : ''}
+    </div>
+  </div>
+</div>`;
+}
+
+function renderShoeLabel(d) {
+  const bgStyle = state.gradient ? `background:${state.gradient}` : `background:${state.bg}`;
+  return `
+<div style="width:280px;height:40px;${bgStyle};border-radius:${state.shape==='pill'?'20px':state.shape==='round'?'10px':'6px'};${getBorder(d)}display:flex;align-items:center;gap:10px;padding:0 14px;font-family:'${state.font}',sans-serif;overflow:hidden;position:relative" id="shoeLabel">
+  <div style="font-size:20px;flex-shrink:0">${state.emoji}</div>
+  <div style="flex:1;min-width:0">
+    <div style="font-size:${Math.min(d.fontSize*0.13,17)}px;font-weight:900;color:${state.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.name}</div>
+    ${d.cls ? `<div style="font-size:9px;font-weight:800;color:${state.text};opacity:.7">Class ${d.cls}${d.showRoll&&d.roll?' · Roll: '+d.roll:''}</div>` : ''}
+  </div>
+  ${d.showContact&&d.contact?`<div style="font-size:9px;font-weight:800;color:${state.text};opacity:.6;flex-shrink:0">${d.contact}</div>`:''}
+</div>`;
+}
+
+function renderPencilLabel(d) {
+  const bgStyle = state.gradient ? `background:${state.gradient}` : `background:${state.bg}`;
+  return `
+<div style="width:280px;height:22px;${bgStyle};border-radius:${state.shape==='pill'?'11px':'4px'};${getBorder(d)}display:flex;align-items:center;gap:8px;padding:0 10px;font-family:'${state.font}',sans-serif;overflow:hidden" id="pencilLabel">
+  <div style="font-size:13px">${state.emoji}</div>
+  <div style="font-size:11px;font-weight:900;color:${state.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1">${d.name}</div>
+  ${d.cls?`<div style="font-size:9px;font-weight:800;color:${state.text};opacity:.7;flex-shrink:0">${d.cls}</div>`:''}
+</div>`;
+}
+
+function renderTiffinLabel(d) {
+  const bgStyle = state.gradient ? `background:${state.gradient}` : `background:${state.bg}`;
+  const patStyle = getPatternOverlay();
+  return `
+<div style="width:250px;${bgStyle};border-radius:${state.shape==='round'?'14px':state.shape==='pill'?'30px':'8px'};${getBorder(d)}font-family:'${state.font}',sans-serif;overflow:hidden;position:relative" id="tiffinLabel">
+  <div style="position:absolute;inset:0;${patStyle}pointer-events:none;z-index:0"></div>
+  <div style="padding:12px 16px;position:relative;z-index:1;display:flex;align-items:center;gap:12px">
+    <div style="font-size:32px">${state.emoji}</div>
+    <div>
+      <div style="font-size:${Math.min(d.fontSize*0.15,18)}px;font-weight:900;color:${state.text};line-height:1.1">${d.name}</div>
+      ${d.showSchool&&d.school?`<div style="font-size:9px;font-weight:800;color:${state.text};opacity:.65;text-transform:uppercase;letter-spacing:.8px">${d.school}</div>`:''}
+      <div style="display:flex;gap:6px;margin-top:5px;flex-wrap:wrap">
+        ${d.cls?`<div style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;background:${state.accent};color:#fff">Class ${d.cls}</div>`:''}
+        ${d.showExtra&&d.extra?`<div style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;background:rgba(0,0,0,0.2);color:${state.text}">${d.extra}</div>`:''}
+      </div>
+      ${d.showContact&&d.contact?`<div style="font-size:9px;color:${state.text};opacity:.65;font-weight:700;margin-top:4px">📞 ${d.contact}</div>`:''}
+    </div>
+  </div>
+  <div style="height:4px;background:${state.accent}"></div>
+</div>`;
+}
+
+// ═══════════════════════════════
+//  MAIN RENDER
+// ═══════════════════════════════
+function live() {
+  const d = getData();
+  const stage = document.getElementById('labelsStage');
+
+  let html = '';
+
+  if(state.tagType === 'all') {
+    html = `
+      <div style="display:flex;flex-direction:column;gap:20px;align-items:center;width:100%">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:100%">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--text2)">📚 Book Label</div>
+          ${renderBookLabel(d)}
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:24px;justify-content:center;width:100%">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--text2)">💧 Bottle Label</div>
+            ${renderBottleLabel(d)}
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--text2)">🎒 Bag Tag</div>
+            ${renderBagTag(d)}
+          </div>
+        </div>
+      </div>`;
+  } else if(state.tagType === 'book') {
+    html = renderBookLabel(d);
+  } else if(state.tagType === 'bottle') {
+    html = renderBottleLabel(d);
+  } else if(state.tagType === 'bag') {
+    html = renderBagTag(d);
+  } else if(state.tagType === 'shoe') {
+    html = renderShoeLabel(d);
+  } else if(state.tagType === 'pencil') {
+    html = renderPencilLabel(d);
+  } else if(state.tagType === 'tiffin') {
+    html = renderTiffinLabel(d);
+  }
+
+  stage.innerHTML = html;
+}
+
+function showAllThree() {
+  setTagType('all', document.getElementById('typeAll'));
+}
+
+// ═══════════════════════════════
+//  EXPORT
+// ═══════════════════════════════
+async function exportPDF() {
+  showNotif('⏳','Generating PDF...','Building your label sheet');
+  try {
+    const copies = parseInt(document.getElementById('copies').value);
+    const {jsPDF} = window.jspdf;
+    const pdf = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const pw = pdf.internal.pageSize.getWidth();
+    const ph = pdf.internal.pageSize.getHeight();
+    const d = getData();
+    const margin = 10;
+
+    // Render one label to canvas
+    const tempDiv = document.createElement('div');
+    tempDiv.style.cssText = 'position:absolute;left:-9999px;top:-9999px;background:white;padding:4px';
+    tempDiv.innerHTML = getPreviewHTML(d);
+    document.body.appendChild(tempDiv);
+    await new Promise(r=>setTimeout(r,100));
+    const canvas = await html2canvas(tempDiv, {scale:3, backgroundColor:'#ffffff', useCORS:true});
+    document.body.removeChild(tempDiv);
+    const imgData = canvas.toDataURL('image/png');
+    const imgW = canvas.width / (3 * 3.7795);
+    const imgH = canvas.height / (3 * 3.7795);
+    const cols = Math.floor((pw - margin*2) / (imgW + 4));
+    const rows = Math.floor((ph - margin*2) / (imgH + 4));
+    const perPage = cols * rows;
+
+    let count = 0;
+    for(let i = 0; i < copies; i++) {
+      if(count > 0 && count % perPage === 0) pdf.addPage();
+      const pos = count % perPage;
+      const col = pos % cols;
+      const row = Math.floor(pos / cols);
+      const x = margin + col * (imgW + 4);
+      const y = margin + row * (imgH + 4);
+      pdf.addImage(imgData,'PNG',x,y,imgW,imgH);
+      pdf.setDrawColor(200,200,200);
+      pdf.setLineDashPattern([1,1],0);
+      pdf.setLineWidth(.3);
+      pdf.rect(x-.5,y-.5,imgW+1,imgH+1);
+      count++;
+    }
+
+    const name = d.name.replace(/\s+/g,'_');
+    pdf.save(`${name}_labels_${state.tagType}.pdf`);
+    showNotif('✅','PDF Ready!',`${copies} labels exported to A4 sheet`);
+    confetti();
+  } catch(e) {
+    showNotif('❌','Error',e.message,'error');
+  }
+}
+
+function getPreviewHTML(d) {
+  if(state.tagType === 'book' || state.tagType === 'all') return renderBookLabel(d);
+  if(state.tagType === 'bottle') return renderBottleLabel(d);
+  if(state.tagType === 'bag') return renderBagTag(d);
+  if(state.tagType === 'shoe') return renderShoeLabel(d);
+  if(state.tagType === 'pencil') return renderPencilLabel(d);
+  if(state.tagType === 'tiffin') return renderTiffinLabel(d);
+  return renderBookLabel(d);
+}
+
+async function exportPNG() {
+  const stage = document.getElementById('labelsStage');
+  const canvas = await html2canvas(stage, {scale:3, backgroundColor:'#f9f7ff', useCORS:true});
+  const a = document.createElement('a');
+  a.download = 'labels.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+  showNotif('✅','PNG Exported','High-resolution image saved');
+}
+
+async function exportJPEG() {
+  const stage = document.getElementById('labelsStage');
+  const canvas = await html2canvas(stage, {scale:3, backgroundColor:'#ffffff', useCORS:true});
+  const a = document.createElement('a');
+  a.download = 'labels.jpg';
+  a.href = canvas.toDataURL('image/jpeg', 0.95);
+  a.click();
+  showNotif('✅','JPEG Exported','Image saved to downloads');
+}
+
+async function doPrint() {
+  const d = getData();
+  const copies = parseInt(document.getElementById('copies').value);
+  const printArea = document.getElementById('printArea');
+  printArea.style.display = 'grid';
+  printArea.style.gridTemplateColumns = 'repeat(3,1fr)';
+  printArea.style.gap = '8px';
+  printArea.style.padding = '10mm';
+  printArea.style.background = '#fff';
+  let inner = '';
+  for(let i=0;i<copies;i++) inner += `<div style="page-break-inside:avoid">${getPreviewHTML(d)}</div>`;
+  printArea.innerHTML = inner;
+  window.print();
+  setTimeout(()=>{ printArea.style.display='none'; printArea.innerHTML=''; },1000);
+  showNotif('🖨️','Sent to Printer','Labels formatted for A4');
+}
+
+// ═══════════════════════════════
+//  NOTIFICATION
+// ═══════════════════════════════
+function showNotif(icon, title, sub='', type='') {
+  const n = document.getElementById('notif');
+  document.getElementById('notifIcon').textContent = icon;
+  document.getElementById('notifTitle').textContent = title;
+  document.getElementById('notifSub').textContent = sub;
+  n.className = 'notif' + (type==='error'?' error':'');
+  void n.offsetWidth;
+  n.classList.add('show');
+  clearTimeout(n._t);
+  n._t = setTimeout(()=>n.classList.remove('show'), 3500);
+}
+
+// ═══════════════════════════════
+//  CONFETTI
+// ═══════════════════════════════
+function confetti() {
+  const colors = ['#7c3aed','#f59e0b','#10b981','#ef4444','#3b82f6','#ec4899'];
+  for(let i=0;i<30;i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `left:${Math.random()*100}vw;top:-20px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;animation-delay:${Math.random()*.8}s;animation-duration:${2+Math.random()}s;border-radius:${Math.random()>.5?'50%':'2px'}`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 3500);
+  }
+}
+</script>
+</body>
+</html>
